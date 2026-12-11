@@ -16,7 +16,7 @@ jobs:
     # the same variable the homerun2 components use, since the previews share
     # one cluster.
     if: |
-      vars.HOMERUN2_PREVIEW_DOMAIN != '' && (
+      vars.HOMERUN2_PREVIEW_DOMAIN != '' && vars.PREVIEW_ARGOCD_HOST != '' && (
         (github.event.action == 'labeled' && github.event.label.name == 'preview') ||
         (github.event.action == 'reopened' && contains(github.event.pull_request.labels.*.name, 'preview'))
       )
@@ -24,6 +24,9 @@ jobs:
     with:
       hostname-prefix: zaehlwerk-pr
       hostname-domain: ${{ vars.HOMERUN2_PREVIEW_DOMAIN }}
+      # The Argo CD host is an org variable too (PREVIEW_ARGOCD_HOST), so no
+      # hostname is committed here; unset, the job is skipped, not a broken link.
+      argocd-base-url: ${{ vars.PREVIEW_ARGOCD_HOST }}
       health-path: /healthz
       # The preview namespace, zaehlwerk-pr-<n> (platforms/zaehlwerk-pr-preview).
       namespace-prefix: zaehlwerk-pr
