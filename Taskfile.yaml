@@ -7,8 +7,8 @@ dotenv: ['.env']
 
 vars:
   COMPOSE: docker compose -f deploy/panel/compose.yaml
-  # Pinned alongside dagger.json, which pins the same module for the CI run.
-  DAGGER_GO_MODULE: github.com/stuttgart-things/dagger/go@v0.129.4
+  # Pinned alongside dagger-module.toml, which pins the same module for the CI run.
+  DAGGER_GO_MODULE: github.com/stuttgart-things/dagger/go@v1.1.0
   GO_VERSION: '1.26.10'
   # Ports. Override any of them if something on the machine already has one:
   #   ZW_PORT=8090 task run
@@ -17,7 +17,7 @@ vars:
   # Read by CI out of this file rather than repeated in the workflow, so an
   # artefact rendered by the pipeline comes from the same module version a
   # person publishing by hand would use.
-  KCL_MODULE: github.com/stuttgart-things/dagger/kcl@v0.114.0
+  KCL_MODULE: github.com/stuttgart-things/dagger/kcl@v1.1.0
   KUSTOMIZE_OCI_REPO: ghcr.io/stuttgart-things/zaehlwerk-kustomize
   IMAGE_REPO: ghcr.io/stuttgart-things/zaehlwerk
   ZW_REDIS_PORT: '{{.ZW_REDIS_PORT | default "6379"}}'
@@ -701,7 +701,7 @@ tasks:
   ## CI, THE WAY IT RUNS IT
   ## ──────────────────────────────────────────────
   ##
-  ## Everything below goes through the Dagger module in dagger/, which is what
+  ## Everything below goes through the Dagger module in .dagger/zaehlwerk/, which is what
   ## GitHub Actions calls. They need a `dagger` CLI and a container runtime, and
   ## they are slower than `task check` — the point is reproducing a red CI run
   ## locally, not replacing the fast gate.
@@ -709,19 +709,19 @@ tasks:
   ci:lint:
     desc: golangci-lint, in the container CI uses
     cmds:
-      - dagger call -m ./dagger lint --src . --progress plain
+      - dagger call -m ./.dagger/zaehlwerk lint --src . --progress plain
 
   ci:test:
     desc: The suite with -race and a redis-stack, so the panel tests run too
     cmds:
-      - dagger call -m ./dagger test --src . --progress plain
+      - dagger call -m ./.dagger/zaehlwerk test --src . --progress plain
 
   ci:smoke:
     desc: Play a point through the built binary against a real redis
     silent: true
     cmds:
       - |
-        dagger call -m ./dagger build-and-test-binary --source . --progress plain \
+        dagger call -m ./.dagger/zaehlwerk build-and-test-binary --source . --progress plain \
           export --path=/tmp/zaehlwerk-smoke.log
         cat /tmp/zaehlwerk-smoke.log
 
@@ -746,7 +746,7 @@ tasks:
     cmds:
       - |
         REPO="ttl.sh/$(basename {{.MAIN}})-$(openssl rand -hex 6)"
-        IMAGE=$(dagger call -m ./dagger build-image \
+        IMAGE=$(dagger call -m ./.dagger/zaehlwerk build-image \
           --src . --repo "$REPO" --push=true --build-path {{.MAIN}} --progress plain)
         echo "$IMAGE"
 
@@ -963,5 +963,5 @@ tasks:
           --parameters "config.image={{.IMAGE_REPO}}:{{.TAG}}" \
           --address {{.KUSTOMIZE_OCI_REPO}} \
           --tag "{{.TAG}}" \
-          --user env:GITHUB_USER \
-          --password env:GITHUB_TOKEN
+          --user env://GITHUB_USER \
+          --password env://GITHUB_TOKEN

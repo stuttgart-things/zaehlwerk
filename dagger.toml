@@ -1,0 +1,16 @@
+[modules.zaehlwerk]
+source = ".dagger/zaehlwerk"
+main = true
+
+[modules.dagger-go-sdk]
+source = "github.com/dagger/go-sdk"
+
+[sdks.go]
+module = "dagger-go-sdk"
+
+[sdks.go.scopes.".dagger/zaehlwerk"]
+is-module = true
+clients = [
+  "github.com/stuttgart-things/dagger/go@v1.1.0",
+  "github.com/stuttgart-things/dagger/homerun@v1.1.0",
+]

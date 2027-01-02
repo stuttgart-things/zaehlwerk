@@ -1,0 +1,14 @@
+name = "zaehlwerk"
+engineVersion = "v1.0.0"
+disableDefaultFunctionCaching = true
+
+[runtime]
+source = "go"
+
+[[dependencies]]
+name = "go"
+source = "github.com/stuttgart-things/dagger/go@v1.1.0"
+
+[[dependencies]]
+name = "homerun"
+source = "github.com/stuttgart-things/dagger/homerun@v1.1.0"
