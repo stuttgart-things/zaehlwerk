@@ -1786,7 +1786,7 @@ Two workflows, on every pull request and on main.
 | **Build & Test** | golangci-lint, the suite with `-race` and a redis-stack bound, and a smoke test that plays a point through the built binary. Plus govulncheck |
 | **Build, Push & Scan** | the image, built with ko and pushed to ghcr.io — `pr-<n>` on a pull request, `main` on main, the version and `latest` on a release tag — then scanned with Trivy; zaehlwerk-pong's image the same way |
 
-The first three go through [dagger/main.go](dagger/main.go), which hands
+The first three go through [.dagger/zaehlwerk/main.go](.dagger/zaehlwerk/main.go), which hands
 everything that is the same in every Go service here to
 [stuttgart-things/dagger/go](https://github.com/stuttgart-things/dagger) and
 keeps the two things that are not:
@@ -1815,7 +1815,7 @@ task ci:vuln     # FAIL=true to make it a gate
 task ci:image    # ko, pushed to ttl.sh for an hour
 ```
 
-They need a `dagger` CLI and a container runtime, and they are slower than
+They need a `dagger` CLI (1.0 or later) and a container runtime, and they are slower than
 `task check` — which stays the fast gate before a commit.
 
 ## Releases

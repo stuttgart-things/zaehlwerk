@@ -19,7 +19,7 @@ package main
 
 import (
 	"context"
-	"dagger/dagger/internal/dagger"
+	"dagger/zaehlwerk/internal/dagger"
 	"fmt"
 )
 
@@ -39,10 +39,10 @@ const (
 	redisVersion = "7.2.0-v18"
 )
 
-type Dagger struct{}
+type Zaehlwerk struct{}
 
 // Lint runs golangci-lint over the source.
-func (m *Dagger) Lint(
+func (m *Zaehlwerk) Lint(
 	ctx context.Context,
 	src *dagger.Directory,
 	// +optional
@@ -60,7 +60,7 @@ func (m *Dagger) Lint(
 // from HTTP handlers while observers read it, and every bug worth catching here
 // is a data race. REDIS_TEST_ADDR is what `task test:redis` sets locally, and
 // without it the panel tests skip themselves silently.
-func (m *Dagger) Test(
+func (m *Zaehlwerk) Test(
 	ctx context.Context,
 	src *dagger.Directory,
 	// +optional
@@ -88,7 +88,7 @@ func (m *Dagger) Test(
 }
 
 // Build compiles the binary.
-func (m *Dagger) Build(
+func (m *Zaehlwerk) Build(
 	ctx context.Context,
 	src *dagger.Directory,
 	// +optional
@@ -117,7 +117,7 @@ func (m *Dagger) Build(
 // defaults to the service, and names another main package of this module for
 // its image — ./cmd/zaehlwerk-pong for the game (ADR-0006). Each has a build
 // in .ko.yaml with the same main, which is how ko finds its flags.
-func (m *Dagger) BuildImage(
+func (m *Zaehlwerk) BuildImage(
 	ctx context.Context,
 	src *dagger.Directory,
 	// +optional
@@ -144,7 +144,7 @@ func (m *Dagger) BuildImage(
 // the match reading back the point a POST just put on it. A failure here is a
 // wiring failure — a route that moved, a handler that no longer answers — which
 // is exactly what a green unit suite hides.
-func (m *Dagger) BuildAndTestBinary(
+func (m *Zaehlwerk) BuildAndTestBinary(
 	ctx context.Context,
 	source *dagger.Directory,
 	// +optional
